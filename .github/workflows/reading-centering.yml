@@ -17,7 +17,7 @@ jobs:
       - name: Build current source
         run: |
           pnpm install --frozen-lockfile
-          pnpm build
+          pnpm check
       - name: Native test setup
         run: |
           sudo apt-get update -qq
@@ -33,13 +33,25 @@ jobs:
           REVIEW_ROOT: ${{ runner.temp }}/reading-center-review
         run: |
           set -o pipefail
-          node .github/reading-centering.mjs "$GITHUB_WORKSPACE" baseline | tee native-reading.log
+          node .github/reading-centering.mjs "$GITHUB_WORKSPACE" fixed | tee native-reading.log
+      - name: Existing Reading regression scenarios
+        env:
+          NATIVE_DEPS: ${{ runner.temp }}/native-deps
+          OBSIDIAN_BIN: ${{ runner.temp }}/obsidian-desktop/obsidian-1.15.1/obsidian
+          UI_OUTPUT: ${{ runner.temp }}/reading-center-review/previous-navigation
+        run: node .github/reading-navigation.mjs "$GITHUB_WORKSPACE" combined
+      - name: Existing geo-link scenarios
+        env:
+          NATIVE_DEPS: ${{ runner.temp }}/native-deps
+          OBSIDIAN_BIN: ${{ runner.temp }}/obsidian-desktop/obsidian-1.15.1/obsidian
+          UI_OUTPUT: ${{ runner.temp }}/reading-center-review/geo
+        run: node .github/geo-native.mjs "$GITHUB_WORKSPACE" combined
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reading-centering
           path: |
-            ${{ runner.temp }}/reading-center-review/runs/
+            ${{ runner.temp }}/reading-center-review/
             native-reading.log
             main.js
             manifest.json

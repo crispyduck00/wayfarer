@@ -11,7 +11,7 @@ for (const part of ['vault/.obsidian/plugins/wayfarer', 'profile', 'xdg']) mkdir
 for (const file of ['main.js', 'manifest.json', 'styles.css']) copyFileSync(bundle + '/' + file, dir + '/vault/.obsidian/plugins/wayfarer/' + file);
 const short = '# kkk\n\n## Start\n[Bad Kreuzen](geo:48.267,14.807)\n\ngzuztj\nghfghfh\n\n## ööööö\n[Tischlerei](geo:48.268,14.81)\n\nfhfghfgjhf\n\nfghfhfgj\n\n## gfgjfgjfgjf\n[Wellnesshotel Aumühle](geo:48.265,14.83)\n\n## hjgjhgjhg\n[Bad Kreuzen](geo:48.267,14.807)';
 const long = '# Long trip\n\n## Start\n[Start](geo:35,139)\n\n' + Array.from({length:100}, (_,i) => `Paragraph ${i} before.\n\n`).join('') + '## Destination\n[Bad Kreuzen](geo:48.267,14.807)\n\n' + Array.from({length:100}, (_,i) => `Paragraph ${i} after.\n\n`).join('');
-const fixtures = { Short: short, 'Short trailing newline': short + '\n', Long: long };
+const fixtures = { Short: short, 'Short trailing newline': short + '\n', Long: long, First: '## Arrival\n[Bad Kreuzen](geo:48.267,14.807)\n' };
 for (const [name,note] of Object.entries(fixtures)) writeFileSync(dir + '/vault/' + name + '.md', note);
 writeFileSync(dir + '/vault/.obsidian/community-plugins.json', '["wayfarer"]');
 writeFileSync(dir + '/vault/.obsidian/core-plugins.json', '["backlink"]');
@@ -34,7 +34,7 @@ try {
   await page.waitForTimeout(800);
   await page.evaluate(async () => { const p=app.plugins.plugins.wayfarer;p.refresh();await p.openMap(); });
   await page.waitForFunction(() => app.workspace.getLeavesOfType('wayfarer').some(l=>l.view.isReady));
-  await page.evaluate(() => {window.__v=app.workspace.getLeavesOfType('wayfarer').find(l=>l.view.isReady).view;window.__trace=[];const center=__v.centerPreview.bind(__v);__v.centerPreview=(view,line,path,revision,attempt=0)=>{const p=view.previewMode;__trace.push({line,reported:p.getScroll(),attempt});return center(view,line,path,revision,attempt);};});
+  await page.evaluate(() => {window.__v=app.workspace.getLeavesOfType('wayfarer').find(l=>l.view.isReady).view;window.__trace=[];const center=__v.centerPreview?.bind(__v);if(center)__v.centerPreview=(view,line,path,revision,attempt=0)=>{const p=view.previewMode;__trace.push({line,reported:p.getScroll(),attempt});return center(view,line,path,revision,attempt);};});
   for (const [name,note] of Object.entries(fixtures)) {
     await page.evaluate(async name => {await __md.leaf.openFile(app.vault.getAbstractFileByPath(name+'.md'),{state:{mode:'preview'}});app.plugins.plugins.wayfarer.refresh();}, name);
     await page.waitForTimeout(500);
@@ -52,12 +52,12 @@ try {
       await page.waitForTimeout(1000);
       const state=await page.evaluate(() => {const root=__md.previewMode.containerEl,scroll=root.matches('.markdown-preview-view')?root:root.querySelector('.markdown-preview-view')??root;const a=[...root.querySelectorAll('a')].filter(a=>a.textContent==='Bad Kreuzen').at(-1),b=a?.getBoundingClientRect(),r=scroll.getBoundingClientRect();return {line:__stop.line,reported:__md.previewMode.getScroll(),scrollTop:scroll.scrollTop,scrollHeight:scroll.scrollHeight,viewport:scroll.clientHeight,ratio:b&&b.height?((b.top+b.bottom)/2-r.top)/scroll.clientHeight:null,mode:__md.getMode(),trace:__trace,classes:a?.parentElement.className,backlinks:!!root.querySelector('.embedded-backlinks')};});
       const result={name,action,...state};results.push(result);console.log(JSON.stringify(result));
+      if(label!=='baseline') assert(name==='First' ? state.scrollTop===0 && state.ratio>=0 && state.ratio<0.55 : state.ratio>0.45 && state.ratio<0.55, 'Reading target alignment: '+name+' '+action+' '+state.ratio);
       await page.screenshot({path:dir+'/'+name.replaceAll(' ','-')+'-'+action+'.png'});
     }
     assert.equal(readFileSync(dir+'/vault/'+name+'.md','utf8'),note,'source note unchanged');
   }
   writeFileSync(dir+'/result.json',JSON.stringify({results,errors},null,2));
-  console.log('PREVIEW_API', await page.evaluate(() => ({scroll:__md.previewMode.getScroll.toString(),ephemeral:__md.setEphemeralState.toString(),rendererKeys:Object.keys(__md.previewMode.renderer??{})})));
   assert.equal(errors.length,0,'no renderer errors');
 } catch(e) {console.error(e.stack??String(e));try{console.error((await page.locator('body').innerText()).slice(-5000));await page.screenshot({path:dir+'/failure.png'});}catch{}process.exitCode=1;}
 finally {await context.close();}
