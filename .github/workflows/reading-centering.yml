@@ -33,19 +33,19 @@ jobs:
           REVIEW_ROOT: ${{ runner.temp }}/reading-center-review
         run: |
           set -o pipefail
-          node .github/reading-centering.mjs "$GITHUB_WORKSPACE" fixed | tee native-reading.log
+          node scripts/native-reading-centering.mjs "$GITHUB_WORKSPACE" fixed | tee native-reading.log
       - name: Existing Reading regression scenarios
         env:
           NATIVE_DEPS: ${{ runner.temp }}/native-deps
           OBSIDIAN_BIN: ${{ runner.temp }}/obsidian-desktop/obsidian-1.15.1/obsidian
           UI_OUTPUT: ${{ runner.temp }}/reading-center-review/previous-navigation
-        run: node .github/reading-navigation.mjs "$GITHUB_WORKSPACE" combined
+        run: node scripts/native-reading-navigation.mjs "$GITHUB_WORKSPACE" combined
       - name: Existing geo-link scenarios
         env:
           NATIVE_DEPS: ${{ runner.temp }}/native-deps
           OBSIDIAN_BIN: ${{ runner.temp }}/obsidian-desktop/obsidian-1.15.1/obsidian
           UI_OUTPUT: ${{ runner.temp }}/reading-center-review/geo
-        run: node .github/geo-native.mjs "$GITHUB_WORKSPACE" combined
+        run: node scripts/native-geo-centering.mjs "$GITHUB_WORKSPACE" combined
       - uses: actions/upload-artifact@v4
         if: always()
         with:
