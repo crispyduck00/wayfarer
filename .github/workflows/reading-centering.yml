@@ -1,0 +1,46 @@
+name: Reading centering verification
+on:
+  push:
+    branches: [verification/reading-centering]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Build current source
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Native test setup
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1
+          npm install --prefix "$RUNNER_TEMP/native-deps" --no-save playwright@1.56.1
+          mkdir -p "$RUNNER_TEMP/obsidian-desktop"
+          curl -fsSL --retry 3 https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1.tar.gz -o "$RUNNER_TEMP/obsidian.tar.gz"
+          tar -xzf "$RUNNER_TEMP/obsidian.tar.gz" -C "$RUNNER_TEMP/obsidian-desktop"
+      - name: Reproduce Reading alignment
+        env:
+          NATIVE_DEPS: ${{ runner.temp }}/native-deps
+          OBSIDIAN_BIN: ${{ runner.temp }}/obsidian-desktop/obsidian-1.15.1/obsidian
+          REVIEW_ROOT: ${{ runner.temp }}/reading-center-review
+        run: |
+          set -o pipefail
+          node .github/reading-centering.mjs "$GITHUB_WORKSPACE" baseline | tee native-reading.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reading-centering
+          path: |
+            ${{ runner.temp }}/reading-center-review/runs/
+            native-reading.log
+            main.js
+            manifest.json
+            styles.css
