@@ -69,6 +69,14 @@ Not planned day by day yet. Staying in the city over the long weekend.
 | `%%wf:{…}%%` after a link | Plugin metadata: Google details (rating, hours, address, photo, UTC offset) and the last routed leg. Includes coordinates for imported Google Maps links. Written by the plugin, never by hand. Leave it as is. |
 | Full Google Maps URL | Converted to a stop when pasted or via the convert command; the original URL stays clickable. Short `maps.app.goo.gl` links can be expanded on desktop and mobile; use the full place URL when expansion is unavailable. |
 
+## Choosing links for import
+
+When the user wants Google links for later conversion, retain verified copied Share links or full URLs from the actual place listing. Do not synthesize short links, place IDs or CID URLs. A generic name search is not proof of a specific place. If no link can be verified, leave a plain-text item to confirm; use `Insert Google link` only as an explicit draft/template placeholder.
+
+A coordinate-bearing URL can convert without a Google key. A supported place ID or a place-name lookup without coordinates may require a Places API key. Short links are expanded first. A standalone `maps?cid=...` link with only a numeric CID is currently unresolved even when a key is available. A CID URL can still serve as the original companion beside an already verified `geo:` pin. Successful browser opening is not proof of successful import.
+
+Preserve existing geo/source pairs. Never claim that every copied Google URL converts without a key or that a whole imported Markdown file is automatically converted on opening; use the conversion command when needed. For a plain AI chat, provide SKILL.md with this format reference; local relative references are not automatically attached.
+
 **Store metadata in notes** defaults to on. When off, new imports use geo/source pairs;
 Google details and routes are kept only for the plugin session. The note remains the
 source for coordinates, names, times, transport and prose. Existing `%%wf` comments

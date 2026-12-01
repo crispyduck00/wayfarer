@@ -5,7 +5,7 @@ description: Research and write a complete day-by-day trip plan as an Obsidian n
 
 # Plan a trip in Obsidian
 
-The user keeps trips as Markdown notes. The Wayfarer plugin shows a map beside the note: headings are days, imported Google Maps links or `[Name](geo:lat,lng)` links are stops, the line carries a time, a transport emoji and a remark. Your job is the whole plan, not just the list of stops: the research, the day structure, the reasoning and the fallbacks, written into one note the plugin reads. Read [FORMAT.md](FORMAT.md) before writing; consult [EXAMPLE.md](EXAMPLE.md) when a complete example would help.
+The user keeps trips as Markdown notes. The Wayfarer plugin shows a map beside the note: headings are days, imported Google Maps links or `[Name](geo:lat,lng)` links are stops, the line carries a time, a transport emoji and a remark. Your job is the whole plan, not just the list of stops: the research, the day structure, the reasoning and the fallbacks, written into one note the plugin reads. Read [FORMAT.md](FORMAT.md) before writing; consult [EXAMPLE.md](EXAMPLE.md) when a complete example would help. In a plain AI chat, provide these referenced files too; attaching SKILL.md does not install a skill or guarantee that references are loaded.
 
 ## 1. Intake
 
@@ -23,7 +23,7 @@ Do not stall on missing answers. Plan on stated assumptions and put each one in 
 
 For every candidate place:
 
-- **Coordinates.** From the place's Google Maps page (the `!3d…!4d…` pair in the URL, or the pin), 4 to 6 decimals. When both the pin and original place URL are verified, use `[Name](geo:lat,lng) [🗺️](original URL)` if the user wants portable Markdown/Nextcloud sharing or the existing note uses that format. Keep the source immediately after the geo link on the same line. Preserve existing labels and outer parentheses when revising a note; new imports can use the configured Google Maps link label. See [FORMAT.md](FORMAT.md). Otherwise keep the original place URL for **Convert every map link in this note**; conversion follows the user's import setting. Use a plain `geo:` link when no original place URL is available. Never guess numbers; never write a search URL (`?q=name`), it has no pin. If you cannot open the Maps page, take the pair from another source that publishes it (OpenStreetMap, Wikipedia, the venue's own site) and say so under `### Recheck before you go`. If you still cannot verify a place, do not make it a stop: name it in a recheck line and let the user paste its link.
+- **Coordinates.** From the place's Google Maps page (the `!3d…!4d…` pair in the URL, or the pin), 4 to 6 decimals. When both the pin and original place URL are verified, use `[Name](geo:lat,lng) [🗺️](original URL)` if the user wants portable Markdown/Nextcloud sharing or the existing note uses that format. Keep the source immediately after the geo link on the same line. Preserve existing labels and outer parentheses when revising a note; new imports can use the configured Google Maps link label. See [FORMAT.md](FORMAT.md). If the user asks for Google links to import later, retain verified original place URLs instead of pre-converting them. Prefer a copied Maps Share link or a verified full place URL for **Convert every map link in this note**; conversion follows the user's import setting. Do not construct standalone CID-only URLs: the current resolver cannot locate them even with a key. An existing CID URL can remain the companion of a verified geo pin. A link without coordinates may require a Places API key. Use a plain `geo:` link when no original place URL is available. Never guess numbers or invent links/IDs; a generic name-search URL is not a verified place listing. See the import-link rules in [FORMAT.md](FORMAT.md). If you cannot open the Maps page, take the pair from another source that publishes it (OpenStreetMap, Wikipedia, the venue's own site) and say so under `### Recheck before you go`. If you still cannot verify a place, do not make it a stop: name it in a recheck line and let the user paste its link.
 - **Opening days and hours, last entry, seasonal closure.** The single most common planning error is a museum, temple hall, shop or restaurant closed on the planned weekday. Check the weekday of every visit.
 - **Getting there and back.** Which bus or train, how often it runs, first and last departures that matter (last bus down the mountain, last ferry), whether a pass covers it, how long it takes.
 - **Time needed on site**, and the cost of tickets.
@@ -85,7 +85,7 @@ Describe fetched details as snapshots, not guaranteed live data. With storage on
 ## Rules
 
 - Never write `%%wf:{…}%%` comments; the plugin owns them.
-- No frontmatter. A written time is local time at that place; the plugin handles time zones per stop.
+- The plugin requires no frontmatter. Add it only when requested by the user or vault conventions, and preserve existing fields. A written time is local time at that place; the plugin handles time zones per stop.
 - Never write ` · 🚶 34 min · 2.5 km` trailers by hand; the plugin computes legs.
 - No em dashes or en dashes anywhere. Use commas, full stops, or parentheses.
 - Do not pad days with filler stops, and do not move or delete stops the user placed without saying so.
